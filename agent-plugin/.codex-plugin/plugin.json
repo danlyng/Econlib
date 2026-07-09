@@ -1,0 +1,23 @@
+{
+  "name": "econlib-tools",
+  "version": "0.1.0",
+  "description": "Tools for theorem proving in Lean4 + Econlib",
+  "author": {
+    "name": "Daniel Lyng",
+    "email": "dlyng@princeton.edu"
+  },
+  "license": "Apache-2.0",
+  "keywords": ["lean", "lean4", "theorem-proving", "mcp", "mathlib", "proof-assistant"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Econlib Tools",
+    "shortDescription": "Tools for theorem proving in Lean4 + Econlib",
+    "longDescription": "Tools for theorem proving in Lean4 + Econlib",
+    "developerName": "Daniel Lyng",
+    "category": "Engineering",
+    "capabilities": ["Read", "Write", "Interactive"],
+    "brandColor": "#2563EB",
+    "screenshots": []
+  }
+}
