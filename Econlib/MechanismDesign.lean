@@ -3,6 +3,7 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Continuous.Basic
@@ -32,12 +33,22 @@ public import Econlib.MechanismDesign.InformationDesign.Persuasion.Finite.Carath
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Finite.NoInformation
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Finite.Splitting
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Finite.StepFunction
+public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.AuxiliaryMinimizer
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.AuxiliaryOptimization
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.AuxiliaryOptimization.Closedness
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.AuxiliaryOptimization.Compactness
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.AuxiliaryOptimization.Existence
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.AuxiliaryOptimization.MeanTests
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.Basic
+public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.Boundary.Contact
+public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.Boundary.Existence
+public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.Boundary.JointBridge
+public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.Boundary.Posterior
+public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.Carrier.Contact
+public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.Carrier.Global
+public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.Carrier.Perturbation
+public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.Carrier.Prices
+public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.Carrier.Slack
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.CompositionLipschitz
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.ConvexRoof
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.Differentiable

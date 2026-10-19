@@ -3,6 +3,7 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.ExtremePoints.ContactFibre
@@ -64,10 +65,7 @@ lemma primal_eq_of_contact_support_and_M
     hX_closed.preimage continuous_fst
   have h_pre_ae_pi :
       (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → _) ⁻¹' s.X
-        ∈ MeasureTheory.ae pi.toMeasure := by
-    rw [MeasureTheory.mem_ae_iff]
-    exact (MeasureTheory.prob_compl_eq_zero_iff
-      h_pre_closed.measurableSet).mpr hpi.fst_supportsOn
+        ∈ MeasureTheory.ae pi.toMeasure := hpi.ae_fst_mem_X
   have h_supp_pi_sub :
       pi.toMeasure.support ⊆
         (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → _) ⁻¹' s.X :=
@@ -103,14 +101,7 @@ lemma primal_eq_of_contact_support_and_M
     exact (s.m_continuous.comp continuous_snd).sub continuous_fst
   obtain ⟨R, hR⟩ : ∃ R : ℝ, ∀ x ∈ s.X, ‖x‖ ≤ R :=
     s.X_compact.isBounded.exists_norm_le
-  have h_X_meas : MeasurableSet (s.X : Set (EuclideanSpace ℝ (Fin n))) :=
-    hX_closed.measurableSet
-  have h_pre_meas : MeasurableSet
-      ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → _) ⁻¹' s.X) :=
-    h_X_meas.preimage measurable_fst
-  have h_ae_p1_pi' : ∀ᵐ p ∂pi'.toMeasure, p.1 ∈ s.X := by
-    rw [MeasureTheory.ae_iff]
-    exact (MeasureTheory.prob_compl_eq_zero_iff h_pre_meas).mpr hpi'.fst_supportsOn
+  have h_ae_p1_pi' : ∀ᵐ p ∂pi'.toMeasure, p.1 ∈ s.X := hpi'.ae_fst_mem_X
   have h_pStar_compact_image : IsCompact (pStar v S '' s.X) := s.X_compact.image h_pStar_cont
   obtain ⟨K_pStar, hK_pStar⟩ := h_pStar_compact_image.isBounded.exists_norm_le
   have h_pStarm_int :

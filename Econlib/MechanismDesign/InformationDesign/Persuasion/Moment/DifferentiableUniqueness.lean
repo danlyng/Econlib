@@ -3,6 +3,7 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.Math.Analysis.RademacherACBridge
@@ -11,6 +12,7 @@ public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.Differ
 public import Econlib.Probability.ProbDist.Borel
 public import Mathlib.Analysis.Convex.Intrinsic
 public import Mathlib.Analysis.Convex.Measure
+import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.Boundary.Existence
 
 /-!
 # Differentiable moment persuasion: Uniqueness and the Bayes-plausible selector
@@ -180,27 +182,6 @@ structure BayesPlausibleSelector (s : MomentSetup Ω n)
   bayes_plausibility : ∀ x ∈ S,
     ∫ ω in chi ⁻¹' {x}, s.m ω ∂s.prior.toMeasure =
       (s.prior.toMeasure (chi ⁻¹' {x})).toReal • x
-
-omit [TopologicalSpace.PseudoMetrizableSpace Ω] in
-/-- **Existence of optimal joint for moment persuasion.**
-
-Under boundedness and upper semicontinuity of the value function, the supremum defining
-`momentPrimal s v` is attained by some feasible joint `pi*`. -/
-lemma exists_optimal_joint
-    (s : MomentSetup Ω n) (hm_lip : s.IsCoordLipschitz)
-    {v : EuclideanSpace ℝ (Fin n) → ℝ} {L : NNReal}
-    (hv : LipschitzWith L (fun x : EuclideanSpace ℝ (Fin n) => v x))
-    (hv_meas : Measurable v) (hv_bdd : ∃ M, ∀ x, |v x| ≤ M)
-    (hv_usc : UpperSemicontinuous v)
-    (hV_bdd : ∃ M, ∀ μ : ProbDist Ω, |s.composedValue v μ| ≤ M)
-    (hV_usc : UpperSemicontinuous (s.composedValue v)) :
-    ∃ pi ∈ feasibleJoint s, ∫ p, v p.1 ∂pi.toMeasure = momentPrimal s v := by
-  obtain ⟨τ, hτ_feas, hτ_val⟩ :=
-    Econlib.MechanismDesign.InformationDesign.Persuasion.Duality.primalAttainment
-      hV_bdd hV_usc s.prior
-  refine ⟨jointFromBayesian s τ, isFeasibleJoint_jointFromBayesian s hτ_feas, ?_⟩
-  rw [integral_v_fst_jointFromBayesian s τ hv_meas hv_bdd, hτ_val,
-    momentPrimal_eq_concaveClosure_composedValue s hm_lip hv hv_bdd hv_usc]
 
 /-! ### Contact correspondence and contact set
 
@@ -991,10 +972,7 @@ lemma exists_chi_of_optimal_joint
           ⁻¹' s.X) :=
       h_X_closed.preimage continuous_fst
     have h_pre_ae : (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω →
-        EuclideanSpace ℝ (Fin n)) ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := by
-      rw [MeasureTheory.mem_ae_iff]
-      exact (MeasureTheory.prob_compl_eq_zero_iff
-        (h_X_closed.measurableSet.preimage measurable_fst)).mpr hpi.fst_supportsOn
+        EuclideanSpace ℝ (Fin n)) ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := hpi.ae_fst_mem_X
     have h_supp_sub :
         pi.toMeasure.support ⊆ (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω →
           EuclideanSpace ℝ (Fin n)) ⁻¹' s.X :=
@@ -1196,10 +1174,7 @@ lemma exists_bayesPlausibleSelector_of_optimal_joint
           ⁻¹' s.X) :=
       h_X_closed.preimage continuous_fst
     have h_pre_ae : (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω →
-        EuclideanSpace ℝ (Fin n)) ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := by
-      rw [MeasureTheory.mem_ae_iff]
-      exact (MeasureTheory.prob_compl_eq_zero_iff
-        (h_X_closed.measurableSet.preimage measurable_fst)).mpr hpi.fst_supportsOn
+        EuclideanSpace ℝ (Fin n)) ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := hpi.ae_fst_mem_X
     have h_supp_sub :
         pi.toMeasure.support ⊆ (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω →
           EuclideanSpace ℝ (Fin n)) ⁻¹' s.X :=
@@ -1361,20 +1336,7 @@ lemma exists_bayesPlausibleSelector_of_optimal_joint
     have h_proj_cont : Continuous (fun y : EuclideanSpace ℝ (Fin n) => y.ofLp i) :=
       (continuous_apply i).comp (PiLp.continuous_ofLp 2 (fun _ : Fin n => ℝ))
     obtain ⟨R, hR⟩ := s.X_compact.isBounded.exists_norm_le
-    have h_X_meas : MeasurableSet (s.X : Set (EuclideanSpace ℝ (Fin n))) :=
-      s.X_compact.isClosed.measurableSet
-    have h_fst_meas : MeasurableSet
-        ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n))
-          ⁻¹' s.X) :=
-      h_X_meas.preimage measurable_fst
-    have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := by
-      rw [MeasureTheory.ae_iff]
-      have h_set_eq :
-          {p : EuclideanSpace ℝ (Fin n) × Ω | ¬ p.1 ∈ s.X}
-            = ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n))
-                ⁻¹' s.X)ᶜ := rfl
-      rw [h_set_eq, MeasureTheory.prob_compl_eq_zero_iff h_fst_meas]
-      exact hpi.fst_supportsOn
+    have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := hpi.ae_fst_mem_X
     have h_m_meas_pi : Measurable
         (fun p : EuclideanSpace ℝ (Fin n) × Ω => (s.m p.2).ofLp i) :=
       (h_proj_cont.measurable.comp s.m_continuous.measurable).comp measurable_snd
@@ -1575,10 +1537,7 @@ lemma MomentSetup.IsDifferentiable.unique_optimal_joint
     have hS₁_subX : S₁ ⊆ s.X := by
       rw [hM₁.S_eq_support]
       have h_pre_ae : (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω →
-          EuclideanSpace ℝ (Fin n)) ⁻¹' s.X ∈ MeasureTheory.ae pi₁.toMeasure := by
-        rw [MeasureTheory.mem_ae_iff]
-        exact (MeasureTheory.prob_compl_eq_zero_iff
-          h_pre_X_closed.measurableSet).mpr hpi₁.fst_supportsOn
+          EuclideanSpace ℝ (Fin n)) ⁻¹' s.X ∈ MeasureTheory.ae pi₁.toMeasure := hpi₁.ae_fst_mem_X
       have h_supp_sub :
           pi₁.toMeasure.support ⊆ (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω →
             EuclideanSpace ℝ (Fin n)) ⁻¹' s.X :=
@@ -1588,10 +1547,7 @@ lemma MomentSetup.IsDifferentiable.unique_optimal_joint
     have hS₂_subX : S₂ ⊆ s.X := by
       rw [hM₂.S_eq_support]
       have h_pre_ae : (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω →
-          EuclideanSpace ℝ (Fin n)) ⁻¹' s.X ∈ MeasureTheory.ae pi₂.toMeasure := by
-        rw [MeasureTheory.mem_ae_iff]
-        exact (MeasureTheory.prob_compl_eq_zero_iff
-          h_pre_X_closed.measurableSet).mpr hpi₂.fst_supportsOn
+          EuclideanSpace ℝ (Fin n)) ⁻¹' s.X ∈ MeasureTheory.ae pi₂.toMeasure := hpi₂.ae_fst_mem_X
       have h_supp_sub :
           pi₂.toMeasure.support ⊆ (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω →
             EuclideanSpace ℝ (Fin n)) ⁻¹' s.X :=
@@ -1871,11 +1827,8 @@ theorem unique_optimal_joint_bayesPlausible
       (∫ p, v p.1 ∂pi.toMeasure = momentPrimal s v) ∧
       ∃ (S : Set (EuclideanSpace ℝ (Fin n))) (_ : BayesPlausibleSelector s S),
         S ⊆ S_star s v S ∧ ConditionM s v pi S := by
-  have hV_bdd : ∃ M, ∀ μ : ProbDist Ω, |s.composedValue v μ| ≤ M := by
-    obtain ⟨M, hM⟩ := hv_bdd
-    exact ⟨M, fun μ => hM (s.posteriorMoment μ)⟩
   obtain ⟨pi_star, hpi_feas, hpi_val⟩ :=
-    exists_optimal_joint s hm_lip hv_lip hv_meas hv_bdd hv_usc hV_bdd hV_usc
+    Boundary.exists_optimal_joint s hv_lip.continuous
   obtain ⟨S, hM, hS_sub⟩ :=
     (optimality_iff_M_with_Sstar s hm_lip hv_lip hv_diff hv_meas hv_bdd hv_usc
         hV_meas hV_usc h_pcheck_lip pi_star hpi_feas h_dense).mp hpi_val

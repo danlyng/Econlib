@@ -3,10 +3,12 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.Probability.ProbDist.Basic
 public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
+import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 
 /-!
 # Disintegration of `ProbDist` joint laws
@@ -27,6 +29,7 @@ standard Borel hypothesis on the conditioned coordinate.
 
 ## Main statements
 
+* `ProbDist.integral_bind` — integration against a probability mixture equals iterated integration.
 * `ProbDist.condFst_compProd` — disintegration identity: `fst(π) ⊗ condFst π = π`.
 * `ProbDist.condSnd_compProd` — symmetric disintegration identity.
 * `ProbDist.condFst_apply_of_ne_zero` — pointwise value of `condFst` at an atom of the first
@@ -53,6 +56,8 @@ probability, disintegration, conditional kernel, markov kernel
 
 open MeasureTheory ProbabilityTheory
 
+open scoped BoundedContinuousFunction
+
 namespace Econlib.Probability
 
 namespace ProbDist
@@ -72,6 +77,32 @@ noncomputable def bind (d : ProbDist α) (k : α → ProbDist β)
 @[simp] lemma bind_toMeasure (d : ProbDist α) (k : α → ProbDist β)
     (hk : Measurable (fun a => (k a).toMeasure)) :
     (bind d k hk).toMeasure = d.toMeasure.bind (fun a => (k a).toMeasure) := rfl
+
+/-- Integrating an integrable function against a probability mixture equals the iterated integral
+against its component probability distributions. -/
+lemma integral_bind {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (μ : ProbDist α) (κ : α → ProbDist β)
+    (hκ : Measurable fun x => (κ x).toMeasure) (f : β → E)
+    (hf : Integrable f (bind μ κ hκ).toMeasure) :
+    ∫ a, f a ∂(bind μ κ hκ).toMeasure =
+      ∫ x, ∫ a, f a ∂(κ x).toMeasure ∂μ.toMeasure := by
+  let K : Kernel α β := ⟨fun x => (κ x).toMeasure, hκ⟩
+  haveI : IsMarkovKernel K := ⟨fun x => (κ x).prop⟩
+  have hmixture : (bind μ κ hκ).toMeasure =
+      Measure.map Prod.snd (μ.toMeasure.compProd K) := by
+    exact (Measure.snd_compProd μ.toMeasure K).symm
+  rw [hmixture] at hf ⊢
+  rw [integral_map measurable_snd.aemeasurable hf.aestronglyMeasurable]
+  exact Measure.integral_compProd (hf.comp_measurable measurable_snd)
+
+/-- Integrating a bounded continuous function against a probability mixture equals the iterated
+integral against its component probability distributions. -/
+lemma integral_bind_boundedContinuous [TopologicalSpace β] [OpensMeasurableSpace β]
+    (μ : ProbDist α) (κ : α → ProbDist β)
+    (hκ : Measurable fun x => (κ x).toMeasure) (f : β →ᵇ ℝ) :
+    ∫ a, f a ∂(bind μ κ hκ).toMeasure =
+      ∫ x, ∫ a, f a ∂(κ x).toMeasure ∂μ.toMeasure :=
+  integral_bind μ κ hκ f (f.integrable _)
 
 /-! ### `condFst` -/
 

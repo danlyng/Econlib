@@ -3,6 +3,7 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.ExtremePoints.CellDisintegration
@@ -181,12 +182,7 @@ lemma cellRho_m_state_mem_cell_ae [Nonempty Ω]
   have h_pre_closed : IsClosed
       (Prod.fst ⁻¹' s.X : Set (EuclideanSpace ℝ (Fin n) × Ω)) :=
     hX_closed.preimage continuous_fst
-  have h_pre_meas : MeasurableSet
-      (Prod.fst ⁻¹' s.X : Set (EuclideanSpace ℝ (Fin n) × Ω)) :=
-    h_pre_closed.measurableSet
-  have h_pre_ae : Prod.fst ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := by
-    rw [MeasureTheory.mem_ae_iff]
-    exact (MeasureTheory.prob_compl_eq_zero_iff h_pre_meas).mpr hπ_feas.fst_supportsOn
+  have h_pre_ae : Prod.fst ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := hπ_feas.ae_fst_mem_X
   have h_supp_pi_sub_pre :
       pi.toMeasure.support ⊆ Prod.fst ⁻¹' s.X :=
     MeasureTheory.Measure.support_subset_of_isClosed h_pre_closed h_pre_ae
@@ -335,9 +331,7 @@ private lemma cellRho_local_martingale_at_set_coord_ae [Nonempty Ω]
   have h_fst_meas : MeasurableSet
       ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n)) ⁻¹' s.X) :=
     h_X_meas.preimage measurable_fst
-  have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := by
-    rw [MeasureTheory.ae_iff]
-    exact (MeasureTheory.prob_compl_eq_zero_iff h_fst_meas).mpr hπ_feas.fst_supportsOn
+  have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := hπ_feas.ae_fst_mem_X
   have h_kernel_bdd : ∀ᵐ p ∂pi.toMeasure, |s.m p.2 i - p.1 i| ≤ R + R := by
     filter_upwards [h_ae_p1] with p hp1
     have h_m_i : ‖(s.m p.2).ofLp i‖ ≤ R :=
@@ -634,10 +628,7 @@ lemma cellRho_local_martingale_at_set_ae [Nonempty Ω]
   have h_cellRho_in_X :
       ∀ᵐ x₀ ∂(ProbDist.map pi Prod.fst measurable_fst).toMeasure,
         ∀ᵐ p ∂(cellRho pi x₀ (v := v)).toMeasure, p.1 ∈ s.X := by
-    have h_pi_in_X : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := by
-      rw [MeasureTheory.ae_iff]
-      exact (MeasureTheory.prob_compl_eq_zero_iff (h_X_meas.preimage measurable_fst)).mpr
-        (hpi : IsFeasibleJoint s pi).fst_supportsOn
+    have h_pi_in_X := (hpi : IsFeasibleJoint s pi).ae_fst_mem_X
     have h_mset :
         MeasurableSet {p : EuclideanSpace ℝ (Fin n) × Ω | p.1 ∈ s.X} :=
       h_X_meas.preimage measurable_fst
@@ -790,10 +781,7 @@ lemma cellRho_local_martingale_ae [Nonempty Ω]
   have h_cellRho_in_X :
       ∀ᵐ x₀ ∂(ProbDist.map pi Prod.fst measurable_fst).toMeasure,
         ∀ᵐ p ∂(cellRho pi x₀ (v := v)).toMeasure, p.1 ∈ s.X := by
-    have h_pi_in_X : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := by
-      rw [MeasureTheory.ae_iff]
-      exact (MeasureTheory.prob_compl_eq_zero_iff (h_X_meas.preimage measurable_fst)).mpr
-        (hpi : IsFeasibleJoint s pi).fst_supportsOn
+    have h_pi_in_X := (hpi : IsFeasibleJoint s pi).ae_fst_mem_X
     have h_mset :
         MeasurableSet {p : EuclideanSpace ℝ (Fin n) × Ω | p.1 ∈ s.X} :=
       h_X_meas.preimage measurable_fst

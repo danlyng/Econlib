@@ -3,6 +3,7 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.ExtremePoints.ContactFibre
@@ -150,12 +151,7 @@ lemma Gamma_x_subset_Gamma_of_mem_Sx
   have h_pre_closed : IsClosed
       (Prod.fst ⁻¹' s.X : Set (EuclideanSpace ℝ (Fin n) × Ω)) :=
     hX_closed.preimage continuous_fst
-  have h_pre_meas : MeasurableSet
-      (Prod.fst ⁻¹' s.X : Set (EuclideanSpace ℝ (Fin n) × Ω)) :=
-    h_pre_closed.measurableSet
-  have h_pre_ae : Prod.fst ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := by
-    rw [MeasureTheory.mem_ae_iff]
-    exact (MeasureTheory.prob_compl_eq_zero_iff h_pre_meas).mpr hπ_feas.fst_supportsOn
+  have h_pre_ae : Prod.fst ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := hπ_feas.ae_fst_mem_X
   have h_supp_pi_sub_pre :
       pi.toMeasure.support ⊆ Prod.fst ⁻¹' s.X :=
     MeasureTheory.Measure.support_subset_of_isClosed h_pre_closed h_pre_ae
@@ -262,12 +258,7 @@ lemma Gamma_cell_subset_Gamma_of_mem_Sx
   have h_pre_closed : IsClosed (Prod.fst ⁻¹' s.X :
       Set (EuclideanSpace ℝ (Fin n) × Ω)) :=
     s.X_compact.isClosed.preimage continuous_fst
-  have h_pre_meas : MeasurableSet (Prod.fst ⁻¹' s.X :
-      Set (EuclideanSpace ℝ (Fin n) × Ω)) :=
-    h_pre_closed.measurableSet
-  have h_pre_ae : Prod.fst ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := by
-    rw [MeasureTheory.mem_ae_iff]
-    exact (MeasureTheory.prob_compl_eq_zero_iff h_pre_meas).mpr hπ_feas.fst_supportsOn
+  have h_pre_ae : Prod.fst ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := hπ_feas.ae_fst_mem_X
   have h_supp_pi_sub_pre :
       pi.toMeasure.support ⊆ Prod.fst ⁻¹' s.X :=
     MeasureTheory.Measure.support_subset_of_isClosed h_pre_closed h_pre_ae

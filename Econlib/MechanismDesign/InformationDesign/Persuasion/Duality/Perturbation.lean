@@ -3,12 +3,10 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
-public import Econlib.MechanismDesign.InformationDesign.Persuasion.Duality.PrimalAttainment
-public import Econlib.Probability.ProbDist.Basic
-public import Econlib.Probability.ProbDist.Borel
-public import Econlib.Probability.ProbDist.Disintegration
+public import Econlib.MechanismDesign.InformationDesign.Persuasion.Duality.Basic
 
 /-!
 # Perturbation kernel via KR duality
@@ -26,6 +24,8 @@ preservation of the concave closure used in `KRStrongDuality`.
 
 * `IsBayesPlausible.bind_eval_eq` — Bayes-plausibility in kernel form: The bind of `τ` along
   `kernelEval` reproduces the prior.
+* `isBayesPlausible_iff_bind_eq` — Bayes plausibility is equality of the mixture and the prior.
+* `measurable_posterior_mixture` — Posterior mixtures depend measurably on their laws.
 * `exists_perturbation_of_kr_duality` — perturbation kernel parameterized over the
   Kantorovich–Rubinstein duality hypothesis.
 * `exists_perturbation` — same statement with the duality theorem inlined.
@@ -87,24 +87,32 @@ lemma IsBayesPlausible.bind_eval_eq [CompactSpace Ω] [BorelSpace Ω]
       (Filter.Eventually.of_forall fun μ => μ.prop)
   apply MeasureTheory.ext_of_forall_integral_eq_of_IsFiniteMeasure
   intro f
-  rw [show τ.toMeasure.bind (fun μ : ProbDist Ω => μ.toMeasure)
-        = (τ.toMeasure.compProd (kernelEval Ω)).snd from
-      (Measure.snd_compProd τ.toMeasure (kernelEval Ω)).symm]
-  have hf_int : Integrable (fun z : ProbDist Ω × Ω => f z.2)
-      (τ.toMeasure.compProd (kernelEval Ω)) := by
-    haveI : IsProbabilityMeasure (τ.toMeasure.compProd (kernelEval Ω)) :=
-      inferInstance
-    let fcompBCF : (ProbDist Ω × Ω) →ᵇ ℝ :=
-      f.compContinuous ⟨Prod.snd, continuous_snd⟩
-    exact fcompBCF.integrable (τ.toMeasure.compProd (kernelEval Ω))
-  have hsnd_def :
-      (τ.toMeasure.compProd (kernelEval Ω)).snd
-        = Measure.map Prod.snd (τ.toMeasure.compProd (kernelEval Ω)) := rfl
-  rw [hsnd_def, MeasureTheory.integral_map measurable_snd.aemeasurable
-    f.continuous.aestronglyMeasurable]
-  rw [Measure.integral_compProd hf_int]
-  simp only [kernelEval_apply]
-  exact hτ f
+  exact (ProbDist.integral_bind_boundedContinuous τ id measurable_subtype_coe f).trans (hτ f)
+
+/-- A posterior mixture is Bayes plausible for its barycenter prior. -/
+lemma isBayesPlausible_bind {A : Type*} [MeasurableSpace A] [TopologicalSpace A]
+    [OpensMeasurableSpace A] (τ : ProbDist (ProbDist A)) :
+    IsBayesPlausible (ProbDist.bind τ id measurable_subtype_coe) τ := by
+  intro f
+  exact (ProbDist.integral_bind_boundedContinuous τ id measurable_subtype_coe f).symm
+
+/-- Bayes plausibility is equivalent to equality of the posterior mixture and the prior. -/
+lemma isBayesPlausible_iff_bind_eq [CompactSpace Ω] [BorelSpace Ω]
+    [SecondCountableTopology Ω] [T2Space Ω]
+    (μ : ProbDist Ω) (τ : ProbDist (ProbDist Ω)) :
+    IsBayesPlausible μ τ ↔ ProbDist.bind τ id measurable_subtype_coe = μ := by
+  constructor
+  · intro h
+    exact ProbabilityMeasure.toMeasure_injective h.bind_eval_eq
+  · rintro rfl
+    exact isBayesPlausible_bind τ
+
+omit [PseudoMetricSpace Ω] [OpensMeasurableSpace Ω] in
+/-- Mixing posteriors is a measurable operation on distributions of posteriors. -/
+lemma measurable_posterior_mixture :
+    Measurable (fun τ : ProbDist (ProbDist Ω) => ProbDist.bind τ id measurable_subtype_coe) :=
+  Measurable.subtype_mk ((Measure.measurable_bind' measurable_subtype_coe).comp
+    measurable_subtype_coe)
 
 /-- **Perturbation kernel, modulo Kantorovich–Rubinstein duality.**
 
@@ -171,25 +179,7 @@ theorem exists_perturbation_of_kr_duality [CompactSpace Ω] [BorelSpace Ω]
         ProbDist.expect (η μ) f
           = ∫ ω, ProbDist.expect (kLam ω) f ∂μ.toMeasure := by
       intro μ
-      change ∫ x, f x ∂(η μ).toMeasure = _
-      have htoMeas :
-          (η μ).toMeasure = (μ.toMeasure.compProd kLamKernel).snd := by
-        change μ.toMeasure.bind (fun ω => (kLam ω).toMeasure) = _
-        rw [show (fun ω => (kLam ω).toMeasure) = ⇑kLamKernel from rfl,
-            ← Measure.snd_compProd μ.toMeasure kLamKernel]
-      rw [htoMeas]
-      have hsnd_def : (μ.toMeasure.compProd kLamKernel).snd
-          = Measure.map Prod.snd (μ.toMeasure.compProd kLamKernel) := rfl
-      rw [hsnd_def, MeasureTheory.integral_map measurable_snd.aemeasurable
-        f.continuous.aestronglyMeasurable]
-      have hf_int : Integrable (fun z : Ω × Ω => f z.2)
-          (μ.toMeasure.compProd kLamKernel) := by
-        haveI : IsProbabilityMeasure (μ.toMeasure.compProd kLamKernel) := inferInstance
-        let fcompBCF : (Ω × Ω) →ᵇ ℝ :=
-          f.compContinuous ⟨Prod.snd, continuous_snd⟩
-        exact fcompBCF.integrable (μ.toMeasure.compProd kLamKernel)
-      rw [Measure.integral_compProd hf_int]
-      rfl
+      exact ProbDist.integral_bind_boundedContinuous μ kLam kLam_meas f
     have hgoal_eq :
         ∫ μ, ProbDist.expect (η μ) f ∂τ.toMeasure
           = ∫ μ, ∫ ω, ProbDist.expect (kLam ω) f ∂μ.toMeasure ∂τ.toMeasure := by

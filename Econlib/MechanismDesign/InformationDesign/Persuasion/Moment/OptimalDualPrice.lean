@@ -3,6 +3,7 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.JointPosteriorBridge
@@ -189,19 +190,7 @@ theorem prices_for_moments_with_slackness
   have h_pbar_cont : Continuous pbar := h_pbar_lip.continuous
   set Δ : EuclideanSpace ℝ (Fin n) × Ω → ℝ :=
     fun p => pbar (s.m p.2) - v p.1 - inner ℝ (q p.1) (s.m p.2 - p.1) with hΔ_def
-  have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := by
-    rw [MeasureTheory.ae_iff]
-    have h_X_meas : MeasurableSet (s.X : Set (EuclideanSpace ℝ (Fin n))) :=
-      s.X_compact.isClosed.measurableSet
-    have h_meas : MeasurableSet
-        ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n)) ⁻¹' s.X) :=
-      h_X_meas.preimage measurable_fst
-    have h_set_eq :
-        {p : EuclideanSpace ℝ (Fin n) × Ω | ¬ p.1 ∈ s.X}
-          = ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n))
-              ⁻¹' s.X)ᶜ := rfl
-    rw [h_set_eq, MeasureTheory.prob_compl_eq_zero_iff h_meas]
-    exact hpi.fst_supportsOn
+  have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := hpi.ae_fst_mem_X
   have h_Δ_nonneg_ae : ∀ᵐ p ∂pi.toMeasure, 0 ≤ Δ p := by
     filter_upwards [h_ae_p1] with p hp1
     have h_envelope : pbar (s.m p.2) =
@@ -442,14 +431,7 @@ lemma MomentSetup.integral_fst_le_integral_m_of_convexOn
   have h_fst_meas : MeasurableSet
       ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n)) ⁻¹' s.X) :=
     h_X_meas.preimage measurable_fst
-  have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := by
-    rw [MeasureTheory.ae_iff]
-    have h_set_eq :
-        {p : EuclideanSpace ℝ (Fin n) × Ω | ¬ p.1 ∈ s.X}
-          = ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n))
-              ⁻¹' s.X)ᶜ := rfl
-    rw [h_set_eq, MeasureTheory.prob_compl_eq_zero_iff h_fst_meas]
-    exact hpi.fst_supportsOn
+  have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := hpi.ae_fst_mem_X
   have h_subgrad_ae : ∀ᵐ p ∂pi.toMeasure,
       φ p.1 + inner ℝ (g p.1) (s.m p.2 - p.1) ≤ φ (s.m p.2) := by
     filter_upwards [h_ae_p1] with p hp1

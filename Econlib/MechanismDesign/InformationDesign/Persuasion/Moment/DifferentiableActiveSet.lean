@@ -3,6 +3,7 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.Differentiable
@@ -108,10 +109,7 @@ theorem optimality_iff_M_with_Sstar
           ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n)) ⁻¹' s.X) :=
         h_X_closed.preimage continuous_fst
       have h_pre_ae : (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n))
-          ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := by
-        rw [MeasureTheory.mem_ae_iff]
-        exact (MeasureTheory.prob_compl_eq_zero_iff
-          (h_pre_closed.measurableSet)).mpr hpi.fst_supportsOn
+          ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := hpi.ae_fst_mem_X
       have h_supp_sub : pi.toMeasure.support ⊆
           (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n)) ⁻¹' s.X :=
         MeasureTheory.Measure.support_subset_of_isClosed h_pre_closed h_pre_ae

@@ -3,6 +3,7 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Duality.Perturbation
@@ -453,17 +454,7 @@ lemma integral_composedValue_bayesianFromJoint (s : MomentSetup Ω n)
     obtain ⟨R, hR⟩ := s.X_compact.isBounded.exists_norm_le
     have h_X_meas : MeasurableSet (s.X : Set (EuclideanSpace ℝ (Fin n))) :=
       s.X_compact.isClosed.measurableSet
-    have h_fst_meas : MeasurableSet
-        ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n)) ⁻¹' s.X) :=
-      h_X_meas.preimage measurable_fst
-    have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := by
-      rw [MeasureTheory.ae_iff]
-      have h_set_eq :
-          {p : EuclideanSpace ℝ (Fin n) × Ω | ¬ p.1 ∈ s.X}
-            = ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n))
-                ⁻¹' s.X)ᶜ := rfl
-      rw [h_set_eq, MeasureTheory.prob_compl_eq_zero_iff h_fst_meas]
-      exact hpi.fst_supportsOn
+    have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := hpi.ae_fst_mem_X
     have h_ae_x : ∀ᵐ x ∂pi.toMeasure.fst, x ∈ s.X := by
       rw [Measure.fst]
       exact (ae_map_iff measurable_fst.aemeasurable h_X_meas).mpr h_ae_p1

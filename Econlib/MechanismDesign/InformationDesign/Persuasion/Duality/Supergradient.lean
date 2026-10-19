@@ -3,12 +3,14 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.Math.Analysis.Supergradient
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Duality.Discretization.NoDualityGap
 public import Econlib.Optimization.OptimalTransport.LipschitzDual
 public import Econlib.Probability.ProbDist.Borel
+import Mathlib.MeasureTheory.Measure.DiracProba
 
 /-!
 # Superdifferentiability from bounded steepness

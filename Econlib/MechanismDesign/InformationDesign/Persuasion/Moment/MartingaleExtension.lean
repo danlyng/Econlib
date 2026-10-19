@@ -3,6 +3,7 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.Basic
@@ -61,20 +62,6 @@ variable {n : ℕ}
 private lemma continuous_ofLp_proj (i : Fin n) :
     Continuous (fun x : EuclideanSpace ℝ (Fin n) => x.ofLp i) :=
   (continuous_apply i).comp (PiLp.continuous_ofLp 2 (fun _ : Fin n => ℝ))
-
-/-- For a feasible joint, the first coordinate lies in `X` almost everywhere. -/
-private lemma IsFeasibleJoint.ae_fst_mem_X
-    {s : MomentSetup Ω n} {π : ProbDist (EuclideanSpace ℝ (Fin n) × Ω)}
-    (hπ : IsFeasibleJoint s π) : ∀ᵐ p ∂π.toMeasure, p.1 ∈ s.X := by
-  have h_fst_meas : MeasurableSet
-      ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n)) ⁻¹' s.X) :=
-    (s.X_compact.isClosed.measurableSet).preimage measurable_fst
-  rw [MeasureTheory.ae_iff,
-    show {p : EuclideanSpace ℝ (Fin n) × Ω | ¬ p.1 ∈ s.X}
-        = ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n))
-            ⁻¹' s.X)ᶜ from rfl,
-    MeasureTheory.prob_compl_eq_zero_iff h_fst_meas]
-  exact hπ.fst_supportsOn
 
 /-- **Continuous-scalar martingale.**
 

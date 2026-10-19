@@ -3,11 +3,13 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.Math.Analysis.StrictJensenNormSq
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.ExtremePoints.AuxiliaryMinimizer
 public import Econlib.Probability.ProbDist.Borel
+import Econlib.Math.Analysis.MinkowskiCaratheodory
 
 /-!
 # Non-extreme locus and local Carathéodory perturbations
@@ -877,10 +879,7 @@ lemma exists_strict_local_improvement_of_caratheodory_data
         have h_pre_closed_X : IsClosed (Prod.fst ⁻¹' s.X :
             Set (EuclideanSpace ℝ (Fin n) × Ω)) :=
           s.X_compact.isClosed.preimage continuous_fst
-        have h_pre_ae_X : Prod.fst ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := by
-          rw [MeasureTheory.mem_ae_iff]
-          exact (MeasureTheory.prob_compl_eq_zero_iff
-            h_pre_closed_X.measurableSet).mpr hpi_feas.fst_supportsOn
+        have h_pre_ae_X : Prod.fst ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := hpi_feas.ae_fst_mem_X
         have h_supp_pi_sub_pre :
             pi.toMeasure.support ⊆ Prod.fst ⁻¹' s.X :=
           MeasureTheory.Measure.support_subset_of_isClosed h_pre_closed_X h_pre_ae_X

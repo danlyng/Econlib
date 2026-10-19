@@ -3,6 +3,7 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.Math.Analysis.ArctanConcave
@@ -16,8 +17,11 @@ public import Econlib.Math.Analysis.Concavification1D.Envelope
 public import Econlib.Math.Analysis.Concavification1D.EnvelopeDuality
 public import Econlib.Math.Analysis.Concavification1D.OneGapBoundary
 public import Econlib.Math.Analysis.Concavification1D.OneGapChord
+public import Econlib.Math.Analysis.Convex.CarrierExtreme
+public import Econlib.Math.Analysis.Convex.ChordDerivative
 public import Econlib.Math.Analysis.Convex.ConcaveOn
 public import Econlib.Math.Analysis.Convex.FunctionSum
+public import Econlib.Math.Analysis.Convex.LipschitzSandwich
 public import Econlib.Math.Analysis.Convex.PerturbedSimplex
 public import Econlib.Math.Analysis.Convex.StdSimplex
 public import Econlib.Math.Analysis.ConvexBddDerivApprox

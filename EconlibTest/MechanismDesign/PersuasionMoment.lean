@@ -3,6 +3,7 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 import Econlib
 import Mathlib
 
@@ -36,8 +37,9 @@ Bayesian ↔ joint round-trip, the dual-price convexity, and the top-level optim
 * **Convex roof / upper envelope** (`Moment/ConvexRoof`): `convexRoof_convexOn` (the roof `p̌` is
   convex on `X`), the concrete `p̌(y) = y₀` identity, `posteriorMoment_finMixture` (linearity, with
   the concrete asymmetric-mixture anchor `3/4`), and the **sandwich** `v ≤ upperEnvelope ≤ p̌` on
-  `X`, all three terms anchored to the coordinate `y₀` and the slope-`1` (not slope-`0`) subgradient
-  proved concretely (`upperEnvelope_eq_coord_witness`, `upperEnvelope_le_convexRoof_on_X_witness`).
+  `X`, all three terms anchored to the coordinate `y₀` and the slope-`1` (not slope-`0`)
+  subgradient proved concretely (`upperEnvelope_eq_coord_witness`,
+  `upperEnvelope_le_convexRoof_on_X_witness`).
 * **Joint ↔ Bayesian round-trip** (`Moment/JointPosteriorBridge`): A Bayes-plausible distribution
   of posteriors maps to a **feasible joint** (`isFeasibleJoint_jointFromBayesian`, with its three
   components `marginal` / `fst_supportsOn` / `martingale`, the last via
@@ -48,7 +50,7 @@ Bayesian ↔ joint round-trip, the dual-price convexity, and the top-level optim
   at `3/4` (`jointFromBayesian_objective_witness`).
 * **Dual price** (`Moment/OptimalDualPriceStructural`): `pStar_convexOn` — the formula-`S`
   tangent-envelope dual price `p*` is convex on `X`.
-* **Top-level optimality** (`Moment/DifferentiableUniqueness`): `exists_optimal_joint` for the
+* **Top-level optimality** (`Moment/Boundary/Existence`): `Boundary.exists_optimal_joint` for the
   strictly concave `vconc` — the moment primal value is **attained** by a feasible joint. The
   attainment is certified non-degenerate by a hand-computed strict Jensen gap: the no-disclosure
   objective `−9/16` strictly exceeds the full-disclosure objective `−3/4`, both being objectives of
@@ -255,11 +257,11 @@ private lemma e0_mem_subderiv {x : EuclideanSpace ℝ (Fin 1)} (hx : x ∈ setup
 
 /-! ### A globally bounded sender value and its posterior-mean composed value
 
-`exists_optimal_joint` requires a *globally* bounded value, so for it we use the clamp
-`v_clamp(x) = max 0 (min 1 x₀)` — globally bounded in `[0,1]`, `1`-Lipschitz, and equal to the
-coordinate `x₀` on the moment image `X`. Since the posterior moment always lies in `X`
-(`posteriorMoment_mem_X`), the composed value `V(μ) = v_clamp(𝔼_μ[m]) = 𝔼_μ[ω]` is the posterior
-mean — weak-* continuous and bounded in `[0,1]`. -/
+The clamp `v_clamp(x) = max 0 (min 1 x₀)` supplies a bounded extension of the coordinate payoff
+— globally bounded in `[0,1]`, `1`-Lipschitz, and equal to the coordinate `x₀` on the moment image
+`X`. Since the posterior moment always lies in `X` (`posteriorMoment_mem_X`), the composed value
+`V(μ) = v_clamp(𝔼_μ[m]) = 𝔼_μ[ω]` is the posterior mean — weak-* continuous and bounded in
+`[0,1]`. -/
 
 /-- The clamped sender value, globally bounded in `[0,1]`. -/
 private def vclamp : EuclideanSpace ℝ (Fin 1) → ℝ := fun x => max 0 (min 1 (x 0))
@@ -298,17 +300,19 @@ private lemma composedValue_vclamp (μ : ProbDist Ω) :
 /-! ### A strictly concave clamped value, for genuine optimization
 
 The linear value `vclamp` makes every feasible joint equally optimal, so a maximizer/minimizer
-confusion in `exists_optimal_joint` would be invisible. We add the **strictly concave** clamped
-value `vconc(x) = −(clamp x₀)²` (bounded in `[−1, 0]`, `2`-Lipschitz, continuous). Under it the
-optimization is non-degenerate: by strict concavity no disclosure (objective `−(3/4)² = −9/16`)
+confusion in `Boundary.exists_optimal_joint` would be invisible. We add the **strictly concave**
+clamped value `vconc(x) = −(clamp x₀)²` (bounded in `[−1, 0]`, `2`-Lipschitz, continuous). Under it
+the optimization is non-degenerate: by strict concavity no disclosure (objective `−(3/4)² = −9/16`)
 strictly beats full disclosure (objective `1/4·(−0²) + 3/4·(−1²) = −3/4`), a strict Jensen loss
 `−3/4 < −9/16`. -/
 
 /-- The strictly concave clamped sender value `vconc(x) = −(clamp x₀)²`, bounded in `[−1, 0]`. -/
 private def vconc : EuclideanSpace ℝ (Fin 1) → ℝ := fun x => -(vclamp x) ^ 2
 
-/-- `vconc` is `2`-Lipschitz: `|(clamp y₀)² − (clamp x₀)²| = |Δclamp|·|clamp y₀ + clamp x₀| ≤
-|Δclamp|·2 ≤ 2·dist x y`, using `clamp ∈ [0,1]` and that `vclamp` is `1`-Lipschitz. -/
+/-- `vconc` is `2`-Lipschitz:
+`|(clamp y₀)² − (clamp x₀)²| = |Δclamp|·|clamp y₀ + clamp x₀| ≤
+|Δclamp|·2 ≤ 2·dist x y`, using
+`clamp ∈ [0,1]` and that `vclamp` is `1`-Lipschitz. -/
 private lemma vconc_lip : LipschitzWith 2 vconc := by
   refine LipschitzWith.of_dist_le_mul (fun x y => ?_)
   have hcx : vclamp x ∈ Icc (0 : ℝ) 1 :=
@@ -433,9 +437,9 @@ theorem posteriorMoment_finMixture_witness {N : ℕ}
   posteriorMoment_finMixture setup w ds
 
 /-- **Concrete asymmetric mixture anchor**: the posterior moment of the prior
-`μ₀ = 1/4·δ₀ + 3/4·δ₁` has `0`-coordinate exactly `1/4·0 + 3/4·1 = 3/4`. A weight-normalization
-bug (e.g. swapping `1/4 ↔ 3/4`, giving `1/4`, or failing to normalize, giving anything else) is
-caught by the asymmetric `3/4`. -/
+`μ₀ = 1/4·δ₀ + 3/4·δ₁` has `0`-coordinate exactly `1/4·0 + 3/4·1 = 3/4`. A weight-normalization bug
+(e.g. swapping `1/4 ↔ 3/4`, giving `1/4`, or failing to normalize, giving anything else) is caught
+by the asymmetric `3/4`. -/
 theorem priorDist_posteriorMoment_witness :
     (setup.posteriorMoment priorDist) 0 = 3 / 4 := by
   rw [show priorDist = ProbDist.finMixture priorWeights priorComponents from rfl,
@@ -483,10 +487,12 @@ theorem upperEnvelope_ge_v_on_X_witness :
   upperEnvelope_ge_v_on_X setup vcoord_cont (K := 1) (fun _ => le_of_eq norm_e0)
 
 /-- **The upper envelope at the unit slope reads off the coordinate** (the exact affine anchor):
-with `q ≡ e₀` and `v = coe1`-coordinate, the supporting line `x ↦ v x + ⟨e₀, y − x⟩ = x₀ + (y₀ −
-x₀) = y₀` is the *constant* `y₀`, so `upperEnvelope setup vcoord e₀ y = y₀`. This is exactly `p̌ y`,
-making the sandwich `v ≤ upperEnvelope ≤ p̌` a genuine equality chain at `y` and catching any
-sign/argument error in `inner (q x) (y − x)`. At `y = (1/2,)`: the envelope value is `1/2`. -/
+with `q ≡ e₀` and `v = coe1`-coordinate, the supporting line
+`x ↦ v x + ⟨e₀, y − x⟩ = x₀ + (y₀ −
+x₀) = y₀` is the *constant* `y₀`, so
+`upperEnvelope setup vcoord e₀ y = y₀`. This is exactly `p̌ y`, making the sandwich
+`v ≤ upperEnvelope ≤ p̌` a genuine equality chain at `y` and catching any sign/argument error in
+`inner (q x) (y − x)`. At `y = (1/2,)`: the envelope value is `1/2`. -/
 theorem upperEnvelope_eq_coord_witness {y : EuclideanSpace ℝ (Fin 1)} (hy : y ∈ setup.X) :
     upperEnvelope setup vcoord (fun _ => e0) y = y 0 := by
   -- The image `{v x + ⟨e₀, y − x⟩ : x ∈ X}` is the constant singleton `{y₀}`.
@@ -639,18 +645,15 @@ The non-degeneracy is then certified concretely: two feasible joints — no disc
 disclosure — yield *distinct* objectives `−9/16` and `−3/4`, a strict Jensen loss. -/
 
 /-- **The moment primal value (strictly concave value) is attained by a feasible joint**
-(`exists_optimal_joint`): the supremum defining `momentPrimal setup vconc` is achieved by some
-feasible joint. Stated for the strictly concave `vconc` so that the feasible-objective set is
-non-singleton (see `momentPrimal_ge_noDisclosure_witness` and `objective_strict_jensen_gap`), making
-the maximization direction load-bearing.
+(`Boundary.exists_optimal_joint`): the supremum defining `momentPrimal setup vconc` is achieved by
+some feasible joint. Stated for the strictly concave `vconc` so that the feasible-objective set is
+non-singleton (see `momentPrimal_ge_noDisclosure_witness` and `objective_strict_jensen_gap`),
+making the maximization direction load-bearing.
 
-All hypotheses are discharged from the concrete instance: `vconc` is globally `2`-Lipschitz,
-measurable, bounded in `[−1, 0]`, USC; its composed value `V(μ) = −(𝔼_μ[ω])²` is weak-* continuous
-(hence USC) and bounded; the moment map is coordinate-Lipschitz. -/
+Continuity follows from the global `2`-Lipschitz bound for `vconc`. -/
 theorem exists_optimal_joint_witness :
     ∃ pi ∈ feasibleJoint setup, ∫ p, vconc p.1 ∂pi.toMeasure = momentPrimal setup vconc :=
-  exists_optimal_joint setup setup_coordLip (L := 2) vconc_lip vconc_meas vconc_bdd
-    vconc_usc composedValue_vconc_bdd composedValue_vconc_usc
+  Boundary.exists_optimal_joint setup vconc_lip.continuous
 
 /-- The no-disclosure meta-distribution `δ_{μ₀}` (Dirac at the prior), Bayes-plausible for `μ₀`. -/
 private def noDisclosureMeta : ProbDist (ProbDist Ω) := MeasureTheory.diracProba setup.prior
@@ -764,11 +767,12 @@ theorem objective_strict_jensen_gap :
 
 /-! ## Note on what is and is not directly witnessed here
 
-The witnesses above exercise the shared spine — `MomentSetup`, `posteriorMoment`, `feasibleJoint`,
-`momentPrimal`, `convexRoof`, `upperEnvelope`, `pStar`, `jointFromBayesian`, `bayesianFromJoint` —
-on concrete real numbers, with hand-computed anchors at every chunk:
+The witnesses above exercise the shared spine — `MomentSetup`, `posteriorMoment`,
+`feasibleJoint`, `momentPrimal`, `convexRoof`, `upperEnvelope`, `pStar`, `jointFromBayesian`,
+`bayesianFromJoint` — on concrete real numbers, with hand-computed anchors at every chunk:
 
-* convex-roof sandwich: `p̌(y) = upperEnvelope = y₀` and the slope-`1` subgradient (`convexRoof =
+* convex-roof sandwich: `p̌(y) = upperEnvelope = y₀` and the slope-`1` subgradient
+  (`convexRoof =
   coordinate`, `e₀ ∈ ∂p̌`, both proved, no assumed hypotheses);
 * dual price: `p*(y) = y₀ = v y` (majorization direction, proved equality);
 * joint ↔ Bayesian round-trip on the **asymmetric** prior `μ₀ = 1/4·δ₀ + 3/4·δ₁`, with the
@@ -783,10 +787,10 @@ The deeper dual-price / Bayes-plausible-selector / uniqueness lemmas
 `AuxiliaryOptimization/*` decls) are **not** restated here. Each consumes a *structured-price*
 bundle (`HasMomentPrices`, `IsDualFeasible`, a.e. complementary slackness, `IsOpenPosMeasure`,
 moment-image density) or the *differentiability-genericity* bundle
-(`MomentSetup.IsDifferentiable`). Discharging those bundles
-concretely amounts to reconstructing the optimal-dual-price machinery itself — their own source
-proofs are the honest non-vacuous consumers, verified by the build. This file makes **no** claim of
-exercising them transitively; it witnesses the reachable surface directly. -/
+(`MomentSetup.IsDifferentiable`). Discharging those bundles concretely amounts to reconstructing
+the optimal-dual-price machinery itself — their own source proofs are the honest non-vacuous
+consumers, verified by the build. This file makes **no** claim of exercising them transitively; it
+witnesses the reachable surface directly. -/
 
 end EconlibTest.MechanismDesign.PersuasionMoment
 

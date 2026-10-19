@@ -11,6 +11,7 @@ public import Econlib.Math.MeasureTheory.AnalyticUniformization
 public import Econlib.Math.MeasureTheory.CauchySchwarz
 public import Econlib.Math.MeasureTheory.Chebyshev
 public import Econlib.Math.MeasureTheory.CompProdProjections
+public import Econlib.Math.MeasureTheory.ConvergenceCarrier
 public import Econlib.Math.MeasureTheory.ConvexIntegralRepr
 public import Econlib.Math.MeasureTheory.DiracSum
 public import Econlib.Math.MeasureTheory.FTC

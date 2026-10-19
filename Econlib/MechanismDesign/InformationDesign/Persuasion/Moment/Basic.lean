@@ -3,6 +3,7 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Duality.Basic
@@ -52,6 +53,8 @@ persuasion, moment persuasion, bayes plausibility, martingale
 @[expose] public section
 
 open MeasureTheory Set
+
+open scoped BoundedContinuousFunction
 
 namespace Econlib.MechanismDesign.InformationDesign.Persuasion.Moment
 
@@ -136,6 +139,27 @@ noncomputable def composedValue (s : MomentSetup Ω n)
 @[simp] lemma composedValue_def (s : MomentSetup Ω n) (v : EuclideanSpace ℝ (Fin n) → ℝ)
     (μ : ProbDist Ω) : s.composedValue v μ = v (s.posteriorMoment μ) := rfl
 
+/-- A continuous payoff on the compact moment domain agrees there with a bounded continuous
+payoff. -/
+lemma exists_boundedContinuous_eqOn_X (s : MomentSetup Ω n)
+    {v : EuclideanSpace ℝ (Fin n) → ℝ} (hv : Continuous v) :
+    ∃ g : EuclideanSpace ℝ (Fin n) →ᵇ ℝ, EqOn g v s.X := by
+  obtain ⟨R₀, hR₀⟩ := (s.X_compact.image hv).isBounded.exists_norm_le
+  let R := max R₀ 0
+  have hR_nonneg : 0 ≤ R := le_max_right _ _
+  let g : EuclideanSpace ℝ (Fin n) →ᵇ ℝ :=
+    BoundedContinuousFunction.ofNormedAddCommGroup
+      (fun x => max (-R) (min (v x) R))
+      (continuous_const.max (hv.min continuous_const)) R
+      (fun x => by
+        rw [Real.norm_eq_abs, abs_le]
+        exact ⟨le_max_left _ _, max_le (by linarith) (min_le_right _ _)⟩)
+  refine ⟨g, fun x hx => ?_⟩
+  have hbound : |v x| ≤ R :=
+    (hR₀ (v x) (mem_image_of_mem v hx)).trans (le_max_left _ _)
+  change max (-R) (min (v x) R) = v x
+  rw [min_eq_left (abs_le.mp hbound).2, max_eq_right (abs_le.mp hbound).1]
+
 end MomentSetup
 
 /-! ## 2. Joint formulation: Feasible joints and primal value
@@ -164,6 +188,14 @@ structure IsFeasibleJoint {n : ℕ} (s : MomentSetup Ω n)
         ∀ i : Fin n,
           ∫ p, φ p.1 * (s.m p.2 i - p.1 i) ∂π.toMeasure = 0
 
+/-- A feasible joint law assigns its first coordinate to the moment domain almost surely. -/
+lemma IsFeasibleJoint.ae_fst_mem_X {n : ℕ} {s : MomentSetup Ω n}
+    {π : ProbDist (EuclideanSpace ℝ (Fin n) × Ω)} (hπ : IsFeasibleJoint s π) :
+    ∀ᵐ p ∂π.toMeasure, p.1 ∈ s.X := by
+  rw [ae_iff]
+  exact (prob_compl_eq_zero_iff
+    (s.X_compact.isClosed.measurableSet.preimage measurable_fst)).mpr hπ.fst_supportsOn
+
 /-- Feasible-joint set `Π(μ₀)`. -/
 def feasibleJoint {n : ℕ} (s : MomentSetup Ω n) :
     Set (ProbDist (EuclideanSpace ℝ (Fin n) × Ω)) :=
@@ -177,5 +209,22 @@ This is the joint-formulation analog of `concaveClosure`: `V̂(μ₀) = sup_{π 
 noncomputable def momentPrimal {n : ℕ} (s : MomentSetup Ω n)
     (v : EuclideanSpace ℝ (Fin n) → ℝ) : ℝ :=
   sSup {y : ℝ | ∃ π ∈ feasibleJoint s, y = ∫ p, v p.1 ∂π.toMeasure}
+
+/-- A feasible joint law whose payoff dominates every feasible payoff attains the primal value. -/
+theorem integral_eq_momentPrimal_of_maximizer {n : ℕ} (s : MomentSetup Ω n)
+    {v : EuclideanSpace ℝ (Fin n) → ℝ}
+    {pi : ProbDist (EuclideanSpace ℝ (Fin n) × Ω)} (hpi : pi ∈ feasibleJoint s)
+    (hmax : ∀ rho ∈ feasibleJoint s,
+      ∫ p, v p.1 ∂rho.toMeasure ≤ ∫ p, v p.1 ∂pi.toMeasure) :
+    ∫ p, v p.1 ∂pi.toMeasure = momentPrimal s v := by
+  let A : Set ℝ := {y | ∃ rho ∈ feasibleJoint s, y = ∫ p, v p.1 ∂rho.toMeasure}
+  have hA_nonempty : A.Nonempty := ⟨_, pi, hpi, rfl⟩
+  have hA_bound : BddAbove A := ⟨_, by
+    rintro y ⟨rho, hrho, rfl⟩
+    exact hmax rho hrho⟩
+  apply le_antisymm (le_csSup hA_bound ⟨pi, hpi, rfl⟩)
+  apply csSup_le hA_nonempty
+  rintro y ⟨rho, hrho, rfl⟩
+  exact hmax rho hrho
 
 end Econlib.MechanismDesign.InformationDesign.Persuasion.Moment

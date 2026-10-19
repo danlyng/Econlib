@@ -3,6 +3,7 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.OptimalDualPrice
@@ -346,19 +347,7 @@ lemma feasibleJoint_fderiv_cross_zero
     PiLp.continuous_ofLp 2 _
   have h_proj_each : ∀ i, Continuous fun x : EuclideanSpace ℝ (Fin n) => x.ofLp i :=
     fun i => (continuous_apply i).comp h_proj_cont
-  have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := by
-    rw [MeasureTheory.ae_iff]
-    have h_X_meas : MeasurableSet (s.X : Set (EuclideanSpace ℝ (Fin n))) :=
-      s.X_compact.isClosed.measurableSet
-    have h_meas : MeasurableSet
-        ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n)) ⁻¹' s.X) :=
-      h_X_meas.preimage measurable_fst
-    have h_set_eq :
-        {p : EuclideanSpace ℝ (Fin n) × Ω | ¬ p.1 ∈ s.X}
-          = ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n))
-              ⁻¹' s.X)ᶜ := rfl
-    rw [h_set_eq, MeasureTheory.prob_compl_eq_zero_iff h_meas]
-    exact hpi.fst_supportsOn
+  have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := hpi.ae_fst_mem_X
   have h_intg_each : ∀ i : Fin n,
       MeasureTheory.Integrable (fun p : EuclideanSpace ℝ (Fin n) × Ω =>
         φ i p.1 * (s.m p.2 i - p.1 i)) pi.toMeasure := by
@@ -450,19 +439,7 @@ lemma objective_eq_pStar_integral_of_conditionM
     obtain ⟨R, hR⟩ := s.X_compact.isBounded.exists_norm_le
     exact ⟨R, hR⟩
   obtain ⟨R, hR⟩ := h_X_bdd
-  have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := by
-    rw [MeasureTheory.ae_iff]
-    have h_X_meas : MeasurableSet (s.X : Set (EuclideanSpace ℝ (Fin n))) :=
-      s.X_compact.isClosed.measurableSet
-    have h_meas : MeasurableSet
-        ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n)) ⁻¹' s.X) :=
-      h_X_meas.preimage measurable_fst
-    have h_set_eq :
-        {p : EuclideanSpace ℝ (Fin n) × Ω | ¬ p.1 ∈ s.X}
-          = ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n))
-              ⁻¹' s.X)ᶜ := rfl
-    rw [h_set_eq, MeasureTheory.prob_compl_eq_zero_iff h_meas]
-    exact hpi.fst_supportsOn
+  have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := hpi.ae_fst_mem_X
   have h_pStar_compact_image : IsCompact (pStar v S '' s.X) := s.X_compact.image h_pStar_cont
   obtain ⟨K_pStar, hK_pStar⟩ := h_pStar_compact_image.isBounded.exists_norm_le
   have h_pStarm_int : MeasureTheory.Integrable (fun p => pStar v S (s.m p.2)) pi.toMeasure := by

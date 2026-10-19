@@ -3,6 +3,7 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.OptimalDualPriceCanonical
@@ -107,10 +108,7 @@ theorem optimality_iff_M
           ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n)) ⁻¹' s.X) :=
         h_X_closed.preimage continuous_fst
       have h_pre_ae : (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n))
-          ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := by
-        rw [MeasureTheory.mem_ae_iff]
-        exact (MeasureTheory.prob_compl_eq_zero_iff
-          (h_X_closed.measurableSet.preimage measurable_fst)).mpr hpi.fst_supportsOn
+          ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := hpi.ae_fst_mem_X
       have h_supp_sub :
           pi.toMeasure.support ⊆ (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω →
             EuclideanSpace ℝ (Fin n)) ⁻¹' s.X :=
@@ -127,17 +125,6 @@ theorem optimality_iff_M
     have h_pStar_lipOn : LipschitzOnWith L (pStar v S) s.X := h_pStar_lipWith.lipschitzOnWith
     have h_pStar_cont : Continuous (pStar v S) := h_pStar_lipWith.continuous
     obtain ⟨M_v, hM_v⟩ := hv_bdd
-    have h_ae_p1_of : ∀ {π' : ProbDist (EuclideanSpace ℝ (Fin n) × Ω)},
-        π' ∈ feasibleJoint s → ∀ᵐ p ∂π'.toMeasure, p.1 ∈ s.X := by
-      intro π' hπ'
-      rw [MeasureTheory.ae_iff]
-      have h_pre_meas : MeasurableSet
-          ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n)) ⁻¹' s.X) :=
-        s.X_compact.isClosed.measurableSet.preimage measurable_fst
-      -- `{p | ¬ p.1 ∈ s.X}` is definitionally the complement of the fst-preimage of `s.X`.
-      change π'.toMeasure ((Prod.fst ⁻¹' s.X)ᶜ) = 0
-      rw [MeasureTheory.prob_compl_eq_zero_iff h_pre_meas]
-      exact hπ'.fst_supportsOn
     have h_pStarm_compact : IsCompact (pStar v S '' s.X) := s.X_compact.image h_pStar_cont
     obtain ⟨M_pStar, hM_pStar⟩ := h_pStarm_compact.isBounded.exists_norm_le
     have h_v_int_of : ∀ {π' : ProbDist (EuclideanSpace ℝ (Fin n) × Ω)},
@@ -175,13 +162,13 @@ theorem optimality_iff_M
         rw [hπ'.marginal] at hexp
         exact hexp.symm
       have h_v_le_pStar_ae : ∀ᵐ p ∂π'.toMeasure, v p.1 ≤ pStar v S p.1 := by
-        filter_upwards [h_ae_p1_of hπ'] with p hp1
+        filter_upwards [hπ'.ae_fst_mem_X] with p hp1
         exact hM.pStar_majorizes p.1 hp1
       have h_pStar_p1_int : MeasureTheory.Integrable
           (fun p : EuclideanSpace ℝ (Fin n) × Ω => pStar v S p.1) π'.toMeasure := by
         refine MeasureTheory.Integrable.of_bound
           ((h_pStar_cont.comp continuous_fst).aestronglyMeasurable) M_pStar ?_
-        filter_upwards [h_ae_p1_of hπ'] with p hp1
+        filter_upwards [hπ'.ae_fst_mem_X] with p hp1
         have := hM_pStar (pStar v S p.1) ⟨p.1, hp1, rfl⟩
         simpa using this
       have h_v_le_int : ∫ p, v p.1 ∂π'.toMeasure ≤ ∫ p, pStar v S p.1 ∂π'.toMeasure :=

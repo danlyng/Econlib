@@ -3,6 +3,7 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.MechanismDesign.InformationDesign.Persuasion.Moment.OptimalDualPriceStructural
@@ -80,19 +81,7 @@ lemma MomentSetup.inner_q_eq_fderiv_ae_of_optimal
   obtain ⟨K_q, h_K_q_nn, h_q_norm⟩ := h_struct.q_norm_bound
   have h_pbar_cont : Continuous pbar := h_pbar_lip.continuous
   -- Confinement: π-ae, p.1 ∈ s.X.
-  have h_X_meas : MeasurableSet (s.X : Set (EuclideanSpace ℝ (Fin n))) :=
-    s.X_compact.isClosed.measurableSet
-  have h_fst_meas : MeasurableSet
-      ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n)) ⁻¹' s.X) :=
-    h_X_meas.preimage measurable_fst
-  have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := by
-    rw [MeasureTheory.ae_iff]
-    have h_set_eq :
-        {p : EuclideanSpace ℝ (Fin n) × Ω | ¬ p.1 ∈ s.X}
-          = ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n))
-              ⁻¹' s.X)ᶜ := rfl
-    rw [h_set_eq, MeasureTheory.prob_compl_eq_zero_iff h_fst_meas]
-    exact hpi.fst_supportsOn
+  have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := hpi.ae_fst_mem_X
   obtain ⟨R, hR⟩ := s.X_compact.isBounded.exists_norm_le
   obtain ⟨M_v, hM_v⟩ := hv_bdd
   have h_pbar_compact : IsCompact (pbar '' s.X) := s.X_compact.image h_pbar_cont
@@ -283,10 +272,7 @@ lemma MomentSetup.pbar_le_pStar_on_X
       ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n)) ⁻¹' s.X) :=
     s.X_compact.isClosed.preimage continuous_fst
   have h_pre_X_ae : (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n))
-      ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := by
-    rw [MeasureTheory.mem_ae_iff]
-    exact (MeasureTheory.prob_compl_eq_zero_iff
-      (h_pre_X_closed.measurableSet)).mpr hpi.fst_supportsOn
+      ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := hpi.ae_fst_mem_X
   have h_supp_sub_X : pi.toMeasure.support ⊆
       (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n)) ⁻¹' s.X :=
     MeasureTheory.Measure.support_subset_of_isClosed h_pre_X_closed h_pre_X_ae
@@ -429,19 +415,7 @@ lemma optimality_implies_active_ae
   have h_pbar_cont : Continuous pbar := h_pbar_lip.continuous
   have h_v_cont : Continuous v := hv_lip.continuous
   -- Confinement: π-ae, p.1 ∈ s.X.
-  have h_X_meas : MeasurableSet (s.X : Set (EuclideanSpace ℝ (Fin n))) :=
-    s.X_compact.isClosed.measurableSet
-  have h_fst_meas : MeasurableSet
-      ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n)) ⁻¹' s.X) :=
-    h_X_meas.preimage measurable_fst
-  have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := by
-    rw [MeasureTheory.ae_iff]
-    have h_set_eq :
-        {p : EuclideanSpace ℝ (Fin n) × Ω | ¬ p.1 ∈ s.X}
-          = ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n))
-              ⁻¹' s.X)ᶜ := rfl
-    rw [h_set_eq, MeasureTheory.prob_compl_eq_zero_iff h_fst_meas]
-    exact hpi.fst_supportsOn
+  have h_ae_p1 : ∀ᵐ p ∂pi.toMeasure, p.1 ∈ s.X := hpi.ae_fst_mem_X
   obtain ⟨R, hR⟩ := s.X_compact.isBounded.exists_norm_le
   obtain ⟨M_v, hM_v⟩ := hv_bdd
   have h_pbar_compact : IsCompact (pbar '' s.X) := s.X_compact.image h_pbar_cont
@@ -605,10 +579,7 @@ lemma optimality_implies_active_ae
       ((Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n)) ⁻¹' s.X) :=
     s.X_compact.isClosed.preimage continuous_fst
   have h_pre_X_ae : (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω → EuclideanSpace ℝ (Fin n))
-      ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := by
-    rw [MeasureTheory.mem_ae_iff]
-    exact (MeasureTheory.prob_compl_eq_zero_iff
-      (h_pre_X_closed.measurableSet)).mpr hpi.fst_supportsOn
+      ⁻¹' s.X ∈ MeasureTheory.ae pi.toMeasure := hpi.ae_fst_mem_X
   have h_supp_sub_X :
       pi.toMeasure.support ⊆ (Prod.fst : EuclideanSpace ℝ (Fin n) × Ω →
         EuclideanSpace ℝ (Fin n)) ⁻¹' s.X :=

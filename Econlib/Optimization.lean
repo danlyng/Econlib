@@ -3,6 +3,7 @@ Copyright (c) 2026 Daniel Lyng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Lyng
 -/
+
 module
 
 public import Econlib.Optimization.Basic
@@ -46,13 +47,14 @@ public import Econlib.Optimization.OptimalTransport.KantorovichRubinstein
 public import Econlib.Optimization.OptimalTransport.LipschitzDual
 public import Econlib.Optimization.OptimalTransport.TransportCost
 public import Econlib.Optimization.OptimalTransport.UpperLipschitzEnvelope
+public import Econlib.Optimization.Penalization
 
 /-!
 # Optimization library
 
 This module collects Econlib's optimization API. It exposes unconstrained and constrained
 optimization primitives, maximum and envelope theorems, monotone comparative statics, dynamic
-programing, and optimal-transport duality tools used throughout the economic applications.
+programming, and optimal-transport duality tools used throughout the economic applications.
 
 ## Main topics
 
@@ -60,7 +62,7 @@ programing, and optimal-transport duality tools used throughout the economic app
   consequences.
 * Constrained optimization: KKT conditions, Slater condition, strong duality, sensitivity, and
   first-order sufficient conditions.
-* Dynamic programing: Bellman operators, value iteration, weighted and unbounded fixed points,
+* Dynamic programming: Bellman operators, value iteration, weighted and unbounded fixed points,
   concavity preservation, parametric and stochastic-budget formulations, the canonical
   consumption–savings layer (`DynamicProgramming/Budget/ConsumptionSavingsDP`), and endogenous
   Markov chains. Named economic models built on this layer (collateral, insurance) live in
@@ -70,5 +72,5 @@ programing, and optimal-transport duality tools used throughout the economic app
 
 ## Tags
 
-optimization, kkt, envelope theorem, dynamic programing, optimal transport
+optimization, kkt, envelope theorem, dynamic programming, optimal transport
 -/
