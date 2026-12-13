@@ -9,6 +9,7 @@ import EconlibExamples.Equilibrium.FiniteExistence
 import EconlibExamples.Equilibrium.FirmConnected
 import EconlibExamples.Equilibrium.MarkovStationary
 import EconlibExamples.Equilibrium.RobinsonCrusoe
+import EconlibExamples.Equilibrium.SFCAccounting
 
 /-!
 # EconlibExamples.Equilibrium
@@ -35,4 +36,6 @@ Per-file index:
   clearing, and the first welfare theorem with production.
 * `MarkovStationary` — a stationary recursive competitive equilibrium of a Markov exchange economy,
   with a steady-state accounting identity.
+* `SFCAccounting` — a stock-flow consistent balance sheet and transaction row: zero-sum instrument
+  columns and flow rows clear as markets under the uniform aggregation functional.
 -/
